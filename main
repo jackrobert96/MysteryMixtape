@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIDE A — Mystery Mixtape</title>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=DM+Mono:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #f4efe6;
+    --warm-white: #faf8f3;
+    --ink: #1a1611;
+    --faded: #7a7060;
+    --marker: #c8390a;
+    --tape: #d4c9a8;
+    --tape-dark: #b8a98a;
+    --scratch: rgba(26,22,17,0.06);
+    --green: #1DB954;
+    --apple: #fc3c44;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #2a2520;
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    font-family: 'DM Mono', monospace;
+    padding: 40px 20px 80px;
+    background-image: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.08) 2px, rgba(0,0,0,0.08) 4px);
+  }
+
+  .app-wrapper {
+    width: 100%;
+    max-width: 560px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  /* ── CASSETTE LABEL ── */
+  .cassette-label {
+    background: var(--cream);
+    border-radius: 8px;
+    padding: 28px 32px 24px;
+    position: relative;
+    box-shadow: 0 1px 0 rgba(255,255,255,0.15) inset, 0 8px 32px rgba(0,0,0,0.5), 0 2px 4px rgba(0,0,0,0.4);
+    overflow: hidden;
+  }
+  .cassette-label::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      repeating-linear-gradient(87deg, transparent, transparent 60px, var(--scratch) 60px, var(--scratch) 61px),
+      repeating-linear-gradient(0deg, transparent, transparent 8px, var(--scratch) 8px, var(--scratch) 9px);
+    pointer-events: none;
+  }
+  .label-stripe {
+    height: 6px;
+    background: var(--marker);
+    margin: -28px -32px 20px;
+    position: relative;
+  }
+  .label-stripe::after {
+    content: 'SIDE A';
+    position: absolute; right: 16px; top: 50%; transform: translateY(-50%);
+    font-size: 9px; letter-spacing: 3px; color: var(--cream);
+    font-family: 'Special Elite', cursive;
+  }
+  .tape-title {
+    font-family: 'Special Elite', cursive;
+    font-size: 28px; color: var(--ink); line-height: 1; letter-spacing: -0.5px; margin-bottom: 4px;
+  }
+  .tape-subtitle {
+    font-size: 10px; letter-spacing: 4px; color: var(--faded);
+    text-transform: uppercase; margin-bottom: 20px;
+  }
+
+  /* ── DAILY LIMIT BANNER ── */
+  .daily-banner {
+    background: #f0e8d4;
+    border: 1px solid var(--tape-dark);
+    border-radius: 4px;
+    padding: 10px 14px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .daily-banner.used {
+    background: #2a2520;
+    border-color: #444;
+  }
+  .daily-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .daily-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #6ab04c; flex-shrink: 0;
+    box-shadow: 0 0 6px #6ab04c;
+  }
+  .daily-dot.used { background: var(--marker); box-shadow: 0 0 6px var(--marker); }
+  .daily-text {
+    font-size: 10px; letter-spacing: 1.5px; color: var(--faded); text-transform: uppercase;
+  }
+  .daily-banner.used .daily-text { color: #666; }
+  .countdown {
+    font-family: 'Special Elite', cursive;
+    font-size: 14px; color: var(--marker); letter-spacing: 1px;
+  }
+  .upgrade-link {
+    font-size: 9px; letter-spacing: 2px; color: var(--marker);
+    text-decoration: none; text-transform: uppercase; border-bottom: 1px dotted var(--marker);
+    cursor: pointer;
+  }
+
+  /* ── MODE TOGGLE ── */
+  .mode-toggle {
+    display: grid; grid-template-columns: 1fr 1fr;
+    background: var(--tape); border-radius: 4px; padding: 3px; margin-bottom: 20px;
+  }
+  .mode-btn {
+    padding: 8px 12px; border: none; background: transparent;
+    font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--faded); cursor: pointer; border-radius: 3px; transition: all 0.2s;
+  }
+  .mode-btn.active { background: var(--cream); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,0.15); }
+
+  /* ── INPUT PANELS ── */
+  .input-panel { display: none; }
+  .input-panel.active { display: block; }
+  .field-label { font-size: 9px; letter-spacing: 3px; text-transform: uppercase; color: var(--faded); margin-bottom: 6px; }
+  .field-group { margin-bottom: 16px; }
+  .era-select, .artist-input {
+    width: 100%; background: var(--warm-white); border: 1px solid var(--tape-dark);
+    border-radius: 3px; padding: 10px 12px; font-family: 'Special Elite', cursive;
+    font-size: 15px; color: var(--ink); outline: none; transition: border-color 0.2s;
+  }
+  .era-select:focus, .artist-input:focus { border-color: var(--marker); }
+  .artist-row { display: flex; gap: 8px; margin-bottom: 8px; }
+  .artist-row input {
+    flex: 1; background: var(--warm-white); border: 1px solid var(--tape-dark);
+    border-radius: 3px; padding: 8px 12px; font-family: 'Special Elite', cursive;
+    font-size: 14px; color: var(--ink); outline: none; transition: border-color 0.2s;
+  }
+  .artist-row input:focus { border-color: var(--marker); }
+  .artist-row input::placeholder { color: var(--tape-dark); font-style: italic; }
+  .vibes-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+  .vibe-chip {
+    padding: 4px 10px; border: 1px solid var(--tape-dark); border-radius: 20px;
+    font-size: 10px; letter-spacing: 1px; color: var(--faded); cursor: pointer;
+    transition: all 0.15s; background: transparent; font-family: 'DM Mono', monospace;
+  }
+  .vibe-chip.selected { background: var(--ink); color: var(--cream); border-color: var(--ink); }
+
+  /* ── MAKE TAPE BUTTON ── */
+  .make-tape-btn {
+    width: 100%; padding: 13px; background: var(--marker); border: none; border-radius: 4px;
+    font-family: 'Special Elite', cursive; font-size: 16px; color: var(--cream);
+    cursor: pointer; letter-spacing: 1px; transition: all 0.2s; position: relative;
+  }
+  .make-tape-btn:hover:not(:disabled) { background: #b02e08; transform: translateY(-1px); }
+  .make-tape-btn:disabled { background: #8a6a5a; cursor: not-allowed; opacity: 0.6; }
+  .make-tape-btn.loading { background: var(--tape-dark); pointer-events: none; }
+
+  /* ── TAPE DECK ── */
+  .tape-deck {
+    background: var(--ink); border-radius: 8px; overflow: hidden;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5); display: none;
+  }
+  .tape-deck.visible { display: block; animation: slideIn 0.4s ease; }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+  .deck-header {
+    background: #111; padding: 16px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid #2a2a2a;
+  }
+  .deck-label { font-size: 9px; letter-spacing: 4px; color: #555; text-transform: uppercase; }
+  .track-count { font-size: 11px; color: #555; letter-spacing: 1px; }
+
+  .reel-container {
+    padding: 20px; display: flex; align-items: center; justify-content: center; gap: 40px;
+    background: #1a1a1a; border-bottom: 1px solid #222;
+  }
+  .reel {
+    width: 60px; height: 60px; border-radius: 50%; border: 3px solid #333;
+    display: flex; align-items: center; justify-content: center;
+    position: relative; background: #111;
+  }
+  .reel::after { content: ''; width: 12px; height: 12px; border-radius: 50%; background: #333; border: 2px solid #222; }
+  .reel.spinning { animation: spin 3s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .tape-line { flex: 1; height: 3px; background: #2a2520; max-width: 80px; }
+
+  .now-playing-bar {
+    padding: 12px 20px; background: #0f0f0f; text-align: center;
+    border-bottom: 1px solid #1a1a1a; min-height: 44px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .now-playing-text { font-size: 11px; letter-spacing: 2px; color: #555; text-transform: uppercase; font-style: italic; }
+  .now-playing-text.active { color: var(--marker); }
+
+  .progress-bar-wrap { padding: 0 20px 12px; background: #111; }
+  .progress-track { height: 2px; background: #2a2a2a; border-radius: 2px; cursor: pointer; }
+  .progress-fill { height: 100%; background: var(--marker); border-radius: 2px; width: 0%; transition: width 0.5s linear; }
+
+  /* ── TRACK LIST ── */
+  .track-list { padding: 8px 0; }
+  .track-item {
+    display: flex; align-items: center; padding: 10px 20px; gap: 14px;
+    cursor: pointer; transition: background 0.1s; border-bottom: 1px solid #1a1a1a;
+    position: relative; overflow: hidden;
+  }
+  .track-item:last-child { border-bottom: none; }
+  .track-item:hover { background: #1f1f1f; }
+  .track-item.playing { background: #1a1410; }
+  .track-num { font-size: 10px; color: #444; width: 20px; text-align: center; flex-shrink: 0; }
+  .track-item.playing .track-num { color: var(--marker); }
+  .track-info { flex: 1; min-width: 0; }
+
+  /* Mystery bars */
+  .mystery-bars { display: flex; flex-direction: column; gap: 5px; }
+  .mystery-bar {
+    height: 10px; border-radius: 2px; background: #2a2a2a;
+    position: relative; overflow: hidden;
+  }
+  .mystery-bar.sub { height: 7px; background: #222; width: 55%; }
+  .mystery-bar::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent 0%, #3a3a3a 50%, transparent 100%);
+    transform: translateX(-100%);
+  }
+  .track-item.playing .mystery-bar::after { animation: shimmer 1.4s ease-in-out infinite; }
+  @keyframes shimmer { to { transform: translateX(200%); } }
+
+  /* Revealed track info */
+  .track-title-text { font-family: 'Special Elite', cursive; font-size: 14px; color: #ddd; line-height: 1.2; }
+  .track-artist-text { font-size: 10px; color: #666; letter-spacing: 1px; font-style: italic; margin-top: 3px; }
+
+  .track-duration { font-size: 10px; color: #444; letter-spacing: 1px; flex-shrink: 0; }
+  .track-item.playing .track-duration { color: var(--marker); }
+
+  /* ── SCRATCH-OFF EFFECT ── */
+  .scratch-canvas-wrap {
+    position: absolute; inset: 0; z-index: 10; pointer-events: none;
+    opacity: 1; transition: opacity 0.3s;
+  }
+  .scratch-canvas-wrap.scratched { opacity: 0; }
+  .scratch-canvas-wrap canvas { width: 100%; height: 100%; display: block; }
+
+  /* ── DECK CONTROLS ── */
+  .deck-controls {
+    padding: 16px 20px; display: flex; align-items: center; justify-content: space-between;
+    background: #111; border-top: 1px solid #1a1a1a;
+  }
+  .ctrl-btn {
+    background: none; border: none; color: #555; cursor: pointer;
+    font-size: 18px; padding: 4px 8px; transition: color 0.15s; font-family: 'DM Mono', monospace;
+  }
+  .ctrl-btn:hover { color: #aaa; }
+  .ctrl-btn.active { color: var(--marker); }
+  .ctrl-right { display: flex; gap: 8px; align-items: center; }
+  .reveal-all-btn {
+    font-size: 9px; letter-spacing: 2px; color: #444; background: none;
+    border: 1px solid #2a2a2a; padding: 5px 10px; border-radius: 3px;
+    cursor: pointer; font-family: 'DM Mono', monospace; text-transform: uppercase; transition: all 0.15s;
+  }
+  .reveal-all-btn:hover { color: #888; border-color: #444; }
+
+  /* ── SAVE / SHARE BAR ── */
+  .action-bar {
+    background: #0d0d0d; border-top: 1px solid #1a1a1a;
+    padding: 14px 20px; display: none; gap: 10px; flex-wrap: wrap;
+  }
+  .action-bar.visible { display: flex; }
+
+  .save-btn {
+    flex: 1; min-width: 120px; padding: 10px 12px; border: none; border-radius: 4px;
+    font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 2px;
+    text-transform: uppercase; cursor: pointer; transition: all 0.2s; display: flex;
+    align-items: center; justify-content: center; gap: 7px;
+  }
+  .save-btn.spotify { background: var(--green); color: #000; }
+  .save-btn.spotify:hover { background: #1ed760; }
+  .save-btn.apple { background: var(--apple); color: #fff; }
+  .save-btn.apple:hover { background: #e02038; }
+  .save-btn.share { background: #1e1e1e; color: #aaa; border: 1px solid #333; flex: none; }
+  .save-btn.share:hover { background: #252525; color: #ccc; }
+  .save-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: #111; color: var(--cream); padding: 10px 20px; border-radius: 6px;
+    font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5); opacity: 0; transition: all 0.3s;
+    white-space: nowrap; pointer-events: none; z-index: 9999;
+    border-left: 3px solid var(--marker);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ── UPGRADE MODAL ── */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.8);
+    display: none; align-items: center; justify-content: center; z-index: 1000;
+    padding: 20px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--cream); border-radius: 8px; padding: 0;
+    max-width: 400px; width: 100%; overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+    animation: modalIn 0.3s ease;
+  }
+  @keyframes modalIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+  .modal-stripe { height: 6px; background: var(--marker); }
+  .modal-body { padding: 28px 32px; }
+  .modal-title { font-family: 'Special Elite', cursive; font-size: 22px; color: var(--ink); margin-bottom: 6px; }
+  .modal-sub { font-size: 10px; letter-spacing: 3px; color: var(--faded); text-transform: uppercase; margin-bottom: 24px; }
+  .plan-row {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px;
+  }
+  .plan {
+    border: 1px solid var(--tape-dark); border-radius: 6px; padding: 16px 14px;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .plan:hover, .plan.selected { border-color: var(--marker); background: rgba(200,57,10,0.04); }
+  .plan-name { font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: var(--faded); margin-bottom: 6px; }
+  .plan-price { font-family: 'Special Elite', cursive; font-size: 24px; color: var(--ink); }
+  .plan-price span { font-size: 12px; color: var(--faded); }
+  .plan-features { font-size: 10px; color: var(--faded); margin-top: 8px; line-height: 1.8; }
+  .modal-cta {
+    width: 100%; padding: 12px; background: var(--marker); border: none; border-radius: 4px;
+    font-family: 'Special Elite', cursive; font-size: 16px; color: var(--cream);
+    cursor: pointer; letter-spacing: 1px; margin-bottom: 12px; transition: all 0.2s;
+  }
+  .modal-cta:hover { background: #b02e08; }
+  .modal-dismiss {
+    width: 100%; padding: 8px; background: none; border: none;
+    font-size: 10px; letter-spacing: 2px; color: var(--faded); text-transform: uppercase;
+    cursor: pointer; font-family: 'DM Mono', monospace;
+  }
+  .modal-dismiss:hover { color: var(--ink); }
+
+  /* ── SHARE MODAL ── */
+  .share-modal .modal-body { padding: 24px 28px; }
+  .share-modal .modal-title { font-size: 18px; margin-bottom: 4px; }
+  .share-url-wrap {
+    display: flex; gap: 8px; margin: 16px 0;
+  }
+  .share-url-input {
+    flex: 1; background: var(--warm-white); border: 1px solid var(--tape-dark);
+    border-radius: 3px; padding: 8px 10px; font-family: 'DM Mono', monospace;
+    font-size: 11px; color: var(--faded); outline: none; letter-spacing: 1px;
+  }
+  .copy-url-btn {
+    padding: 8px 14px; background: var(--ink); border: none; border-radius: 3px;
+    font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 2px;
+    color: var(--cream); cursor: pointer; text-transform: uppercase; transition: all 0.15s;
+  }
+  .copy-url-btn:hover { background: #333; }
+  .share-note {
+    font-size: 10px; color: var(--faded); letter-spacing: 1px; line-height: 1.7;
+    font-style: italic;
+  }
+
+  .footer-note {
+    text-align: center; font-size: 9px; letter-spacing: 2px; color: #444;
+    font-family: 'DM Mono', monospace; text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+
+<div class="app-wrapper">
+
+  <!-- ── INPUT CARD ── -->
+  <div class="cassette-label">
+    <div class="label-stripe"></div>
+    <div class="tape-title">Mystery Mixtape</div>
+    <div class="tape-subtitle">10 songs · no labels · just listen</div>
+
+    <div class="mode-toggle">
+      <button class="mode-btn active" onclick="switchMode('era')">BY ERA</button>
+      <button class="mode-btn" onclick="switchMode('artists')">BY ARTISTS</button>
+    </div>
+
+    <!-- ERA PANEL -->
+    <div class="input-panel active" id="era-panel">
+      <div class="field-group">
+        <div class="field-label">Timeframe</div>
+        <select class="era-select" id="era-select">
+          <option value="">— choose a decade —</option>
+          <option>Late 60s (1966–1969)</option>
+          <option>Early 70s (1970–1974)</option>
+          <option>Late 70s (1975–1979)</option>
+          <option>Early 80s (1980–1984)</option>
+          <option>Late 80s (1985–1989)</option>
+          <option>Early 90s (1990–1994)</option>
+          <option>Late 90s (1995–1999)</option>
+          <option>Early 2000s (2000–2004)</option>
+          <option>Mid 2000s (2005–2009)</option>
+          <option>2010s (2010–2019)</option>
+          <option>Recent (2020–present)</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <div class="field-label">Vibe (optional)</div>
+        <div class="vibes-row">
+          <button class="vibe-chip" onclick="toggleVibe(this)">late night</button>
+          <button class="vibe-chip" onclick="toggleVibe(this)">driving</button>
+          <button class="vibe-chip" onclick="toggleVibe(this)">rainy day</button>
+          <button class="vibe-chip" onclick="toggleVibe(this)">upbeat</button>
+          <button class="vibe-chip" onclick="toggleVibe(this)">melancholy</button>
+          <button class="vibe-chip" onclick="toggleVibe(this)">deep cuts</button>
+          <button class="vibe-chip" onclick="toggleVibe(this)">anthems</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ARTISTS PANEL -->
+    <div class="input-panel" id="artists-panel">
+      <div class="field-group">
+        <div class="field-label">Reference Artists (2–4)</div>
+        <div class="artist-row"><input type="text" placeholder="e.g. The Cure"></div>
+        <div class="artist-row"><input type="text" placeholder="e.g. Joy Division"></div>
+        <div class="artist-row"><input type="text" placeholder="e.g. Siouxsie and the Banshees"></div>
+        <div class="artist-row"><input type="text" placeholder="optional fourth..."></div>
+      </div>
+      <div class="field-group">
+        <div class="field-label">Vibe (optional)</div>
+        <div class="vibes-row">
+          <button class="vibe-chip" onclick="toggleVibe(this)">late night</button>
+          <button class="vibe-chip" onclick="toggleVibe(this)">driving</button>
+          <button class="vibe-chip" onclick="toggleVibe(this)">rainy day</button>
+          <button class="vibe-chip" onclick="toggleVibe(this)">upbeat</button>
+          <button class="vibe-chip" onclick="toggleVibe(this)">melancholy</button>
+          <button class="vibe-chip" onclick="toggleVibe(this)">deep cuts</button>
+        </div>
+      </div>
+    </div>
+
+    <button class="make-tape-btn" id="make-btn" onclick="makeTape()">⬤ MAKE THE TAPE</button>
+  </div>
+
+  <!-- ── TAPE DECK ── -->
+  <div class="tape-deck" id="tape-deck">
+    <div class="deck-header">
+      <span class="deck-label">Now Playing</span>
+      <span class="track-count" id="track-count-display">— / 10</span>
+    </div>
+    <div class="reel-container">
+      <div class="reel" id="reel-left"></div>
+      <div class="tape-line"></div>
+      <div class="tape-line"></div>
+      <div class="reel" id="reel-right"></div>
+    </div>
+    <div class="now-playing-bar">
+      <div class="now-playing-text" id="now-playing-txt">press play to start</div>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-track" onclick="seekTrack(event)">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </div>
+    <div class="track-list" id="track-list"></div>
+    <div class="deck-controls">
+      <button class="ctrl-btn" onclick="prevTrack()">⏮</button>
+      <button class="ctrl-btn active" onclick="togglePlay()" id="play-btn">▶</button>
+      <button class="ctrl-btn" onclick="nextTrack()">⏭</button>
+      <div class="ctrl-right">
+        <button class="reveal-all-btn" onclick="revealAll()">reveal all</button>
+      </div>
+    </div>
+    <div class="action-bar" id="action-bar">
+      <button class="save-btn spotify" onclick="saveToSpotify()">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
+        Save to Spotify
+      </button>
+      <button class="save-btn apple" onclick="saveToApple()">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M23.994 6.124a9.23 9.23 0 00-.24-2.19c-.317-1.31-1.062-2.31-2.18-3.043a5.022 5.022 0 00-1.877-.726 10.496 10.496 0 00-1.564-.15c-.04-.003-.083-.01-.124-.013H5.986c-.152.01-.303.017-.455.026C4.786.07 4.043.15 3.34.428 2.004.958 1.04 1.88.475 3.208A7.494 7.494 0 00.05 5.08c-.01.108-.017.218-.025.326v13.19c.01.148.018.296.03.444.06.85.233 1.68.58 2.46.68 1.525 1.817 2.516 3.41 2.963.707.195 1.434.275 2.168.307.25.01.5.016.75.016H17.04c.31-.006.622-.015.93-.036.943-.062 1.847-.268 2.684-.75 1.29-.742 2.107-1.837 2.502-3.268.174-.626.255-1.272.267-1.92.006-.29.01-.578.01-.866V7.052c-.003-.31-.01-.618-.023-.928a9.27 9.27 0 00-.416-2zm-11.994 15.876c-3.314 0-6-2.686-6-6s2.686-6 6-6 6 2.686 6 6-2.686 6-6 6zm6.25-10.5a1.25 1.25 0 110-2.5 1.25 1.25 0 010 2.5zm-6.25 1.5a4.5 4.5 0 100 9 4.5 4.5 0 000-9z"/></svg>
+        Save to Apple Music
+      </button>
+      <button class="save-btn share" onclick="openShareModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        Share
+      </button>
+    </div>
+  </div>
+
+  <div class="footer-note">no track names · no skip shame · just press play</div>
+</div>
+
+<!-- ── UPGRADE MODAL ── -->
+<div class="modal-backdrop" id="upgrade-modal">
+  <div class="modal">
+    <div class="modal-stripe"></div>
+    <div class="modal-body">
+      <div class="modal-title">Go Unlimited</div>
+      <div class="modal-sub">Free gets you one tape a day. Want more?</div>
+      <div class="plan-row">
+        <div class="plan" onclick="selectPlan(this, 'free')">
+          <div class="plan-name">Free</div>
+          <div class="plan-price">$0<span>/mo</span></div>
+          <div class="plan-features">1 tape per day<br>Save to Spotify<br>Save to Apple Music<br>Share link</div>
+        </div>
+        <div class="plan selected" onclick="selectPlan(this, 'pro')">
+          <div class="plan-name">Pro ★</div>
+          <div class="plan-price">$3<span>/mo</span></div>
+          <div class="plan-features">Unlimited tapes<br>Save to Spotify<br>Save to Apple Music<br>Tape history + replay</div>
+        </div>
+      </div>
+      <button class="modal-cta">Start Free Trial — 7 Days</button>
+      <button class="modal-dismiss" onclick="closeUpgradeModal()">maybe later</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── SHARE MODAL ── -->
+<div class="modal-backdrop" id="share-modal">
+  <div class="modal share-modal">
+    <div class="modal-stripe"></div>
+    <div class="modal-body">
+      <div class="modal-title">Share This Tape</div>
+      <div class="modal-sub">They'll hear the same songs — in mystery</div>
+      <div class="share-url-wrap">
+        <input class="share-url-input" id="share-url-input" readonly value="sidea.fm/tape/xk7m2q">
+        <button class="copy-url-btn" onclick="copyShareUrl()">Copy</button>
+      </div>
+      <div class="share-note">
+        Anyone with this link gets the same playlist but starts with every track hidden.
+        They discover songs the same way you did.
+      </div>
+      <br>
+      <button class="modal-dismiss" onclick="closeShareModal()">done</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── TOAST ── -->
+<div class="toast" id="toast"></div>
+
+<script>
+  // ── STATE ──
+  let currentMode = 'era';
+  let isPlaying = false;
+  let currentTrack = -1;
+  let progressInterval;
+  let progressPct = 0;
+  let revealedTracks = new Set();
+
+  // Mock tracks
+  const MOCK_TRACKS = [
+    { title: "These Days", artist: "Rascal Flatts", duration: "4:05" },
+    { title: "I Won't Back Down", artist: "Tom Petty", duration: "2:55" },
+    { title: "Photograph", artist: "Def Leppard", duration: "4:11" },
+    { title: "Red Dirt Road", artist: "Brooks & Dunn", duration: "4:28" },
+    { title: "Ocean Avenue", artist: "Yellowcard", duration: "3:19" },
+    { title: "Photograph", artist: "Nickelback", duration: "4:13" },
+    { title: "The Great Escape", artist: "Boys Like Girls", duration: "3:38" },
+    { title: "Someone Like You", artist: "Keith Urban", duration: "4:52" },
+    { title: "Breathe", artist: "Michelle Branch", duration: "3:46" },
+    { title: "That Ain't My Truck", artist: "Rhett Akins", duration: "3:22" },
+  ];
+
+  // ── CORE UI ──
+  function switchMode(mode) {
+    currentMode = mode;
+    document.querySelectorAll('.mode-btn').forEach((b, i) => {
+      b.classList.toggle('active', (i === 0 && mode === 'era') || (i === 1 && mode === 'artists'));
+    });
+    document.querySelectorAll('.input-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById(mode === 'era' ? 'era-panel' : 'artists-panel').classList.add('active');
+  }
+
+  function toggleVibe(el) { el.classList.toggle('selected'); }
+
+  async function makeTape() {
+    const btn = document.getElementById('make-btn');
+    btn.classList.add('loading');
+    btn.textContent = '◌ building your tape...';
+    await new Promise(r => setTimeout(r, 2000));
+    btn.classList.remove('loading');
+    btn.textContent = '⬤ MAKE ANOTHER TAPE';
+    renderTape();
+  }
+
+  // ── TAPE RENDER ──
+  function renderTape() {
+    const tracks = [...MOCK_TRACKS].sort(() => Math.random() - 0.5);
+    window._tracks = tracks;
+
+    const list = document.getElementById('track-list');
+    list.innerHTML = '';
+    revealedTracks.clear();
+    currentTrack = -1; isPlaying = false;
+    clearInterval(progressInterval);
+    progressPct = 0;
+    document.getElementById('progress-fill').style.width = '0%';
+    document.getElementById('play-btn').textContent = '▶';
+    document.getElementById('now-playing-txt').textContent = 'press play to start';
+    document.getElementById('now-playing-txt').classList.remove('active');
+    document.getElementById('reel-left').classList.remove('spinning');
+    document.getElementById('reel-right').classList.remove('spinning');
+
+    tracks.forEach((t, i) => {
+      const el = document.createElement('div');
+      el.className = 'track-item';
+      el.id = `track-${i}`;
+      el.onclick = () => playTrack(i);
+
+      const barW1 = 40 + Math.random() * 45;
+      const barW2 = 30 + Math.random() * 30;
+
+      el.innerHTML = `
+        <div class="track-num">${String(i+1).padStart(2,'0')}</div>
+        <div class="track-info" id="info-${i}">
+          <div class="mystery-bars" id="mystery-${i}">
+            <div class="mystery-bar" style="width:${barW1}%"></div>
+            <div class="mystery-bar sub" style="width:${barW2}%"></div>
+          </div>
+        </div>
+        <div class="track-duration" id="dur-${i}">—:——</div>
+      `;
+
+      list.appendChild(el);
+    });
+
+    const deck = document.getElementById('tape-deck');
+    deck.classList.add('visible');
+    document.getElementById('action-bar').classList.add('visible');
+    deck.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // ── SCRATCH-OFF REVEAL ──
+  function revealTrack(idx) {
+    if (revealedTracks.has(idx)) return;
+    revealedTracks.add(idx);
+
+    const track = window._tracks[idx];
+    const itemEl = document.getElementById(`track-${idx}`);
+    const mysteryEl = document.getElementById(`mystery-${idx}`);
+    const durEl = document.getElementById(`dur-${idx}`);
+
+    // Build scratch canvas overlay
+    const wrap = document.createElement('div');
+    wrap.className = 'scratch-canvas-wrap';
+    wrap.style.pointerEvents = 'all';
+
+    const canvas = document.createElement('canvas');
+    const rect = itemEl.getBoundingClientRect();
+    canvas.width = rect.width || 400;
+    canvas.height = rect.height || 46;
+    wrap.appendChild(canvas);
+    itemEl.appendChild(wrap);
+
+    const ctx = canvas.getContext('2d');
+
+    // Draw metallic scratch-off surface
+    const grad = ctx.createLinearGradient(0, 0, canvas.width, 0);
+    grad.addColorStop(0, '#3a3530');
+    grad.addColorStop(0.5, '#4a4540');
+    grad.addColorStop(1, '#3a3530');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Noise texture
+    for (let x = 0; x < canvas.width; x += 2) {
+      for (let y = 0; y < canvas.height; y += 2) {
+        const v = Math.random() * 30;
+        ctx.fillStyle = `rgba(${60+v},${55+v},${50+v},0.3)`;
+        ctx.fillRect(x, y, 2, 2);
+      }
+    }
+
+    // "SCRATCH TO REVEAL" text
+    ctx.fillStyle = 'rgba(200,57,10,0.6)';
+    ctx.font = '9px DM Mono, monospace';
+    ctx.letterSpacing = '3px';
+    ctx.textAlign = 'center';
+    ctx.fillText('SCRATCH TO REVEAL', canvas.width / 2, canvas.height / 2 + 4);
+
+    // Swap mystery bars to real content first (hidden under canvas)
+    mysteryEl.innerHTML = `
+      <div class="track-title-text">${track.title}</div>
+      <div class="track-artist-text">${track.artist}</div>
+    `;
+    durEl.textContent = track.duration;
+
+    // Scratch logic
+    let isDown = false;
+    let scratchedPx = 0;
+    const totalPx = canvas.width * canvas.height;
+
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.lineWidth = 28;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = 'rgba(0,0,0,1)';
+
+    function getPos(e) {
+      const bounds = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: (clientX - bounds.left) * (canvas.width / bounds.width),
+        y: (clientY - bounds.top) * (canvas.height / bounds.height)
+      };
+    }
+
+    function startScratch(e) { e.preventDefault(); isDown = true; ctx.beginPath(); const p = getPos(e); ctx.moveTo(p.x, p.y); }
+    function doScratch(e) {
+      if (!isDown) return;
+      e.preventDefault();
+      const p = getPos(e);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(p.x, p.y);
+      checkRevealPct();
+    }
+    function endScratch() { isDown = false; }
+
+    function checkRevealPct() {
+      const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      let cleared = 0;
+      for (let i = 3; i < data.length; i += 4) { if (data[i] === 0) cleared++; }
+      if (cleared / (totalPx) > 0.4) autoReveal();
+    }
+
+    function autoReveal() {
+      canvas.removeEventListener('mousedown', startScratch);
+      canvas.removeEventListener('mousemove', doScratch);
+      canvas.removeEventListener('mouseup', endScratch);
+      canvas.removeEventListener('touchstart', startScratch);
+      canvas.removeEventListener('touchmove', doScratch);
+      canvas.removeEventListener('touchend', endScratch);
+      wrap.classList.add('scratched');
+      setTimeout(() => { wrap.remove(); }, 350);
+    }
+
+    canvas.addEventListener('mousedown', startScratch);
+    canvas.addEventListener('mousemove', doScratch);
+    canvas.addEventListener('mouseup', endScratch);
+    canvas.addEventListener('mouseleave', endScratch);
+    canvas.addEventListener('touchstart', startScratch, { passive: false });
+    canvas.addEventListener('touchmove', doScratch, { passive: false });
+    canvas.addEventListener('touchend', endScratch);
+
+    // Auto-reveal after 4 seconds if playing (simulate it being heard)
+    setTimeout(() => autoReveal(), 4000);
+  }
+
+  // ── PLAYBACK ──
+  function playTrack(idx) {
+    if (currentTrack !== -1) document.getElementById(`track-${currentTrack}`)?.classList.remove('playing');
+    currentTrack = idx; isPlaying = true; progressPct = 0;
+    const track = window._tracks[idx];
+    document.getElementById(`track-${idx}`).classList.add('playing');
+    revealTrack(idx);
+    document.getElementById('now-playing-txt').textContent = `Track ${idx + 1} of ${window._tracks.length}`;
+    document.getElementById('now-playing-txt').classList.add('active');
+    document.getElementById('track-count-display').textContent = `${idx + 1} / ${window._tracks.length}`;
+    document.getElementById('play-btn').textContent = '⏸';
+    document.getElementById('reel-left').classList.add('spinning');
+    document.getElementById('reel-right').classList.add('spinning');
+    clearInterval(progressInterval);
+    progressInterval = setInterval(() => {
+      progressPct += 0.4;
+      document.getElementById('progress-fill').style.width = progressPct + '%';
+      if (progressPct >= 100) { clearInterval(progressInterval); nextTrack(); }
+    }, 80);
+  }
+
+  function togglePlay() {
+    if (currentTrack === -1) { playTrack(0); return; }
+    isPlaying = !isPlaying;
+    document.getElementById('play-btn').textContent = isPlaying ? '⏸' : '▶';
+    if (isPlaying) {
+      document.getElementById('reel-left').classList.add('spinning');
+      document.getElementById('reel-right').classList.add('spinning');
+      progressInterval = setInterval(() => {
+        progressPct += 0.4;
+        document.getElementById('progress-fill').style.width = progressPct + '%';
+        if (progressPct >= 100) { clearInterval(progressInterval); nextTrack(); }
+      }, 80);
+    } else {
+      clearInterval(progressInterval);
+      document.getElementById('reel-left').classList.remove('spinning');
+      document.getElementById('reel-right').classList.remove('spinning');
+    }
+  }
+
+  function nextTrack() { playTrack((currentTrack + 1) % window._tracks.length); }
+  function prevTrack() { playTrack((currentTrack - 1 + window._tracks.length) % window._tracks.length); }
+
+  function seekTrack(e) {
+    if (currentTrack === -1) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    progressPct = ((e.clientX - rect.left) / rect.width) * 100;
+    document.getElementById('progress-fill').style.width = progressPct + '%';
+  }
+
+  function revealAll() {
+    if (!window._tracks) return;
+    window._tracks.forEach((_, i) => revealTrack(i));
+  }
+
+  // ── SAVE ACTIONS ──
+  function saveToSpotify() {
+    showToast('Opening Spotify OAuth...');
+    // Real impl: window.location.href = '/auth/spotify?redirect=save&tape_id=...';
+    setTimeout(() => showToast('✓ Saved to Spotify — "Mystery Tape · ' + new Date().toLocaleDateString() + '"'), 1200);
+  }
+
+  function saveToApple() {
+    showToast('Opening Apple Music...');
+    // Real impl: MusicKit JS SDK flow
+    setTimeout(() => showToast('✓ Saved to Apple Music library'), 1200);
+  }
+
+  // ── SHARE ──
+  function openShareModal() {
+    const tapeId = Math.random().toString(36).substring(2, 8);
+    document.getElementById('share-url-input').value = `sidea.fm/tape/${tapeId}`;
+    document.getElementById('share-modal').classList.add('open');
+  }
+  function closeShareModal() { document.getElementById('share-modal').classList.remove('open'); }
+  function copyShareUrl() {
+    const val = document.getElementById('share-url-input').value;
+    navigator.clipboard.writeText(val).catch(() => {});
+    showToast('✓ Link copied to clipboard');
+    closeShareModal();
+  }
+
+  // ── UPGRADE MODAL ──
+  function openUpgradeModal() { document.getElementById('upgrade-modal').classList.add('open'); }
+  function closeUpgradeModal() { document.getElementById('upgrade-modal').classList.remove('open'); }
+  function selectPlan(el, plan) {
+    document.querySelectorAll('.plan').forEach(p => p.classList.remove('selected'));
+    el.classList.add('selected');
+  }
+
+  // Dismiss modals on backdrop click
+  document.querySelectorAll('.modal-backdrop').forEach(el => {
+    el.addEventListener('click', e => { if (e.target === el) el.classList.remove('open'); });
+  });
+
+  // ── TOAST ──
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  // ── INIT ──
+</script>
+</body>
+</html>
